@@ -1,44 +1,26 @@
 #include <Arduino.h>
 
-#define LED_PIN 2
-#define BUTTON_PIN 13
-#define CHN 0
-#define FRQ 1000
-#define PWM_BIT 8
+const byte ledPins[] = {38, 39, 40};
+const byte channels[] = {0, 1, 2};
+byte red, blue, green;
 
-int lastState = 0;
-
-void reverseBreath(int pin) {
-  if (lastState == 0) {
-    for(int i=0; i<255; i++) {
-      ledcWrite(LED_PIN, i);
-      delay(5);
-    }
-    lastState = 1;
-  } else {
-    for(int i=254; i>-1; i--) {
-      ledcWrite(LED_PIN, i);
-      delay(5);
-    }
-    lastState = 0;
-
-  }
+void setColor(byte r, byte g, byte b ) {
+  ledcWrite(ledPins[0], 255-r);
+  ledcWrite(ledPins[1], 255-g);
+  ledcWrite(ledPins[2], 255-b);
 }
 
 void setup() {
-  Serial.begin(115200);
-  pinMode(BUTTON_PIN, INPUT);
-  ledcAttachChannel(LED_PIN, FRQ, PWM_BIT, CHN);
-  Serial.printf("Blink started on GPIO%d, PSRAM: %lu bytes\n", LED_PIN, (unsigned long)ESP.getPsramSize());
+  for(int i=0; i < 3; i++) {
+    ledcAttachChannel(ledPins[i], 1000, 8, channels[i]);
+  }
 }
 
 void loop() {
-  if (digitalRead(BUTTON_PIN) == LOW) {
-    delay(20);
-    if (digitalRead(BUTTON_PIN) == LOW) {
-      reverseBreath(LED_PIN);
-    }
-    while(digitalRead(BUTTON_PIN) == LOW);
-    delay(20);
-  }
+  red = random(0, 256);
+  green = random (0, 256);
+  blue = random (0, 256);
+
+  setColor(red, green, blue);
+  delay(1000);
 }

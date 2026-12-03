@@ -15,7 +15,9 @@ right_names = ['TX','RX','1','2','42','41','40','39','38','37','36','35','0','45
 
 # Schemdraw places left/right pins bottom-to-top, so reverse to read top-to-bottom
 pins  = [elm.IcPin(name=n, side='left',  anchorname=f'L{n}') for n in reversed(left_names)]
-pins += [elm.IcPin(name=n, side='right', anchorname=f'R{n}') for n in reversed(right_names)]
+pwm_pins = {'40', '39', '38'}                    # shown with a tilde: pin is in PWM mode
+pins += [elm.IcPin(name=rf'$\widetilde{{{n}}}$' if n in pwm_pins else n, side='right', anchorname=f'R{n}')
+         for n in reversed(right_names)]
 pins += [elm.IcPin(name='', side='top', anchorname='T5V'),
          elm.IcPin(name='', side='top', anchorname='TEXT'),
          elm.IcPin(name='GND', side='bottom', anchorname='BGND')]
@@ -34,18 +36,20 @@ with schemdraw.Drawing(file=str(OUTPUT), dpi=130, show=False):
     elm.Line().at(esp.BGND).down(0.8)
     elm.Ground()
 
-    # --- left: pull-up + button, wired to GPIO13 through R3 ---
-    elm.Line().at(esp.L13).left(1.0)
-    elm.Line().up(9 * 0.6)                       # up to the node row
-    elm.Resistor().left(2.5).label('R3\n10kΩ')
-    node = elm.Dot()
-    elm.Resistor().up(2.5).label('R2\n10kΩ')     # pull-up
-    elm.Vdd().label('3.3V')
-    elm.Button().at(node.start).down(2.0).label('S1', loc='right', ofst=(1.2, -0.45))
-    elm.Ground()
+    # --- right: common-anode RGB LED, each cathode -> 220Ω -> GPIO ---
+    x0 = esp.R40.x + 2.5
+    dx = 2.8
+    res_end = esp.R40.y + 1.0                    # resistor bottoms, above the GPIO wires
+    top = res_end + 2.2 + 1.8                    # LED anode row
+    channels = [('R', 'R3', 'R40', 'red'), ('G', 'R2', 'R39', 'green'), ('B', 'R1', 'R38', 'blue')]
 
-    # --- right: GPIO2 -> R1 -> LED -> GND ---
-    elm.Line().at(esp.R2).right(1.5)
-    elm.Resistor().down(2.0).label('R1\n220Ω')
-    elm.LED().down(2.0).label('LED1\nRed (633nm)').color('red')
-    elm.Ground()
+    elm.Line().at((x0, top)).tox(x0 + 2 * dx)    # shared anode bus
+    elm.Line().at((x0 + dx, top)).up(0.8)
+    elm.Vdd().label('3.3V')
+
+    for i, (colour, ref, pin, led_color) in enumerate(channels):
+        x = x0 + i * dx
+        elm.LED().at((x, top)).down(1.8).color(led_color).label(colour, loc='left')
+        r = elm.Resistor().down(2.2).label(f'{ref}\n220Ω', loc='bottom', ofst=(0.05, 0.5))
+        elm.Line().at(getattr(esp, pin)).tox(x)
+        elm.Line().toy(r.end.y)
