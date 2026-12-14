@@ -1,53 +1,30 @@
 #include <Arduino.h>
+#include "Freenove_WS2812_Lib_for_ESP32.h"
 
-#define LED_PIN 2
-#define BUTTON_PIN 13
-#define CHN 0
-#define FRQ 1000
-#define PWM_BIT 12
+#define LEDS_COUNTS 8  // The number of led
+#define LEDS_PIN    48 // The pin connected to the Freenove 8 led strip
+#define CHANNEL     0  // The RMT Channel
 
-const int MAX_DUTY = (1 << PWM_BIT) - 1;
-const int FADE_STEPS = 255;  // brightness range, independent of PWM resolution
-const unsigned long DEBOUNCE_MS = 30;
-const unsigned long FADE_STEP_MS = 10;
+Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
 
-int lastButton = HIGH;
-unsigned long lastDebounce = 0;
+u_int8_t m_color[5][3] = { {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}, {0, 0, 0} };
 
-int target = 0;
-int brightness = 0;
-unsigned long lastStep = 0;
-
-// Gamma 2 curve: maps linear brightness (0..FADE_STEPS) to PWM duty (0..MAX_DUTY)
-int toDuty(int b) {
-  return (b * b * MAX_DUTY) / (FADE_STEPS * FADE_STEPS);
-}
+int delayval = 100;
 
 void setup() {
   Serial.begin(115200);
-  pinMode(BUTTON_PIN, INPUT);
-  ledcAttachChannel(LED_PIN, FRQ, PWM_BIT, CHN);
-  Serial.printf("Lamp started on GPIO%d, button on GPIO%d\n", LED_PIN, BUTTON_PIN);
+  strip.begin();
+  strip.setBrightness(10);
+  Serial.printf("LED Strip started on GPIO%d\n", LEDS_PIN);
 }
 
 void loop() {
-  unsigned long now = millis();
-
-  int reading = digitalRead(BUTTON_PIN);
-  if (reading != lastButton && now - lastDebounce > DEBOUNCE_MS) {
-    lastDebounce = now;
-    lastButton = reading;
-    if (lastButton == LOW) {
-      Serial.println("pressed");
-      target = (target == 0) ? FADE_STEPS : 0;
+  for (int j=0; j<5; j++) {
+    for (int i=0; i < LEDS_COUNTS; i++) {
+      strip.setLedColorData(i, m_color[j][0], m_color[j][1], m_color[j][2]);
+      strip.show();
+      delay(delayval);
     }
-  }
-
-  if (now - lastStep >= FADE_STEP_MS) {
-    lastStep = now;
-    if (brightness != target) {
-      brightness += (brightness < target) ? 1 : -1;
-      ledcWrite(LED_PIN, toDuty(brightness));
-    }
+    delay(500);
   }
 }
