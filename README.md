@@ -48,6 +48,42 @@ Code lives in `src/` (headers in `include/`, local libraries in `lib/`, unit tes
 
 Local libraries: put them in `lib/<name>/` (no `lib_deps` entry needed).
 
+### Freenove WS2812 Lib for ESP32 (v2.0.0)
+
+Third-party library that drives the Freenove 8 RGB LED module (8x WS2812). It is **not committed to git** (see [lib/.gitignore](lib/.gitignore)), so after cloning this repository you have to install it by hand.
+
+**1. Download**
+
+1. Open the Freenove tutorial for the board: <https://docs.freenove.com/projects/fnk0047/en/latest/>
+2. Download the tutorial's code package (the link is on that page).
+3. Unzip it and find this file inside:
+
+   ```
+   C/Libraries/Freenove_WS2812_Lib_for_ESP32-2.0.0.zip
+   ```
+
+   Here `C/` is a folder inside the package (it holds the C code examples), not the Windows `C:` drive. The path is relative to the unzipped package and is the same on macOS, Linux and Windows.
+
+**2. Install**
+
+1. Unzip `Freenove_WS2812_Lib_for_ESP32-2.0.0.zip`.
+2. Put the unpacked folder into `lib/`, so that the result is:
+
+   ```
+   lib/Freenove_WS2812_Lib_for_ESP32-master/
+   ├── library.properties
+   ├── src/
+   ├── examples/
+   └── ...
+   ```
+
+   `library.properties` must sit **directly** in that folder. If you end up with `Freenove_WS2812_Lib_for_ESP32-master/Freenove_WS2812_Lib_for_ESP32-master/library.properties`, move the inner folder up one level.
+3. Keep the folder name exactly `Freenove_WS2812_Lib_for_ESP32-master`. It must match the entry in `lib/.gitignore`, otherwise the library gets committed (or ignored wrongly).
+
+**3. Verify**
+
+Run `make compiledb` (refreshes include paths so VSCode shows no false errors), then `make build` (the project must compile).
+
 ## Troubleshooting
 
 - *"include errors detected" in VSCode:* run `make compiledb`, then reload the window.
