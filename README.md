@@ -4,7 +4,7 @@ Arduino-framework firmware for the Freenove ESP32-S3 WROOM board (8MB flash, QIO
 
 ## Circuit
 
-The wiring schematic (GPIO2 → R1 → LED, button on GPIO13 with a pull-up) lives in [circuit/](circuit/). See [circuit/README.md](circuit/README.md) for the diagram and for how to regenerate the image from its Python source.
+The wiring schematic (GPIO48 → Freenove 8 RGB LED module of WS2812 LEDs, powered from 5V) lives in [circuit/](circuit/). See [circuit/README.md](circuit/README.md) for the diagram and for how to regenerate the image from its Python source.
 
 ## Setup on a new workstation
 

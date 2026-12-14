@@ -57,7 +57,7 @@ All firmware work goes through `make` (it locates `~/.platformio/penv/bin/pio` i
 - `make compiledb`: regenerate `compile_commands.json` after adding libraries or changing build flags, otherwise VSCode shows false include errors
 - `make devices`: list serial ports. The port is set via `upload_port`/`monitor_port` in `platformio.ini` (machine-specific), or override with `PORT=/dev/tty.xxx`.
 
-Schematic (run from `circuit/`): `uv run src/circuit.py` writes `circuit/assets/lamp.png`. Commit the image together with the source change.
+Schematic (run from `circuit/`): `uv run src/circuit.py` writes `circuit/assets/circuit.png`. Commit the image together with the source change.
 
 ## Project notes
 

@@ -1,8 +1,8 @@
 # Circuit
 
-Schematic of the ESP32-S3 blinking LED circuit (GPIO2 → R1 → LED, button on GPIO13 with a pull-up).
+Schematic of the ESP32-S3 WS2812 LED circuit (GPIO48 → Freenove 8 RGB LED module of WS2812 LEDs, powered from 5V).
 
-![Circuit](assets/lamp.png)
+![Circuit](assets/circuit.png)
 
 ## Regenerating the image
 
@@ -16,4 +16,4 @@ You need [uv](https://docs.astral.sh/uv/) installed; dependencies are installed 
    uv run src/circuit.py
    ```
 
-3. The image is written to `assets/lamp.png`. Commit it together with the source change.
+3. The image is written to `assets/circuit.png`. Commit it together with the source change.
