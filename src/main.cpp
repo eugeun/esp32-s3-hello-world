@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include "Freenove_WS2812_Lib_for_ESP32.h"
 
-#define LEDS_COUNTS 8  // The number of led
-#define LEDS_PIN    48 // The pin connected to the Freenove 8 led strip
-#define CHANNEL     0  // The RMT Channel
+constexpr int LEDS_COUNTS = 8;  // The number of led
+constexpr int LEDS_PIN    = 48; // The pin connected to the Freenove 8 led strip
+constexpr int CHANNEL     = 0;  // The RMT Channel
 
 Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
 
