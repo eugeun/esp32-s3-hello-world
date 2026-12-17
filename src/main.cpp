@@ -1,13 +1,13 @@
 #include <Arduino.h>
 #include "Freenove_WS2812_Lib_for_ESP32.h"
 
-constexpr int LEDS_COUNTS = 8;  // The number of led
-constexpr int LEDS_PIN    = 48; // The pin connected to the Freenove 8 led strip
-constexpr int CHANNEL     = 0;  // The RMT Channel
+constexpr uint8_t LEDS_COUNTS = 8;  // The number of led
+constexpr uint8_t LEDS_PIN    = 48; // The pin connected to the Freenove 8 led strip
+constexpr uint8_t CHANNEL     = 0;  // The RMT Channel
 
 Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
 
-u_int8_t m_color[5][3] = { {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}, {0, 0, 0} };
+const uint8_t color_table[5][3] = { {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}, {0, 0, 0} };
 
 int delayval = 100;
 
@@ -19,9 +19,9 @@ void setup() {
 }
 
 void loop() {
-  for (int j=0; j<5; j++) {
+  for (int j=0; j<sizeof(color_table)/sizeof(color_table[0]); j++) {
     for (int i=0; i < LEDS_COUNTS; i++) {
-      strip.setLedColorData(i, m_color[j][0], m_color[j][1], m_color[j][2]);
+      strip.setLedColorData(i, color_table[j][0], color_table[j][1], color_table[j][2]);
       strip.show();
       delay(delayval);
     }
