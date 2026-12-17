@@ -5,9 +5,23 @@ constexpr uint8_t LEDS_COUNTS = 8;  // The number of led
 constexpr uint8_t LEDS_PIN    = 48; // The pin connected to the Freenove 8 led strip
 constexpr uint8_t CHANNEL     = 0;  // The RMT Channel
 
-Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
+struct Color {
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+};
 
-const uint8_t color_table[5][3] = { {255, 0, 0}, {0, 255, 0}, {0, 0, 255}, {255, 255, 255}, {0, 0, 0} };
+constexpr Color COLORS[] = {
+  {255,   0,   0}, // red
+  {  0, 255,   0}, // green
+  {  0,   0, 255}, // blue
+  {255, 255, 255}, // white
+  {  0,   0,   0}, // off
+};
+
+constexpr size_t COLOR_COUNT = sizeof(COLORS) / sizeof(COLORS[0]);
+
+Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
 
 int delayval = 100;
 
@@ -19,9 +33,9 @@ void setup() {
 }
 
 void loop() {
-  for (int j=0; j<sizeof(color_table)/sizeof(color_table[0]); j++) {
+  for (int j=0; j < COLOR_COUNT; j++) {
     for (int i=0; i < LEDS_COUNTS; i++) {
-      strip.setLedColorData(i, color_table[j][0], color_table[j][1], color_table[j][2]);
+      strip.setLedColorData(i, COLORS[j].r, COLORS[j].g, COLORS[j].b);
       strip.show();
       delay(delayval);
     }
