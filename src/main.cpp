@@ -23,22 +23,39 @@ constexpr size_t COLOR_COUNT = sizeof(COLORS) / sizeof(COLORS[0]);
 
 Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
 
-int delayval = 100;
+constexpr int LED_MS   = 100;
+constexpr int COLOR_MS = 500;
+
+uint8_t lastLED        = 0;
+uint8_t lastColor      = 0;
+
+unsigned long lastLEDCheck   = 0;
+unsigned long lastColorCheck = 0;
 
 void setup() {
   Serial.begin(115200);
   strip.begin();
   strip.setBrightness(10);
+  unsigned long now = millis();
+  strip.setLedColorData(lastLED, COLORS[lastColor].r, COLORS[lastColor].g, COLORS[lastColor].b);
+  strip.show();
+  lastLEDCheck = now;
+  lastColorCheck = now;
   Serial.printf("LED Strip started on GPIO%d\n", LEDS_PIN);
 }
 
 void loop() {
-  for (int j=0; j < COLOR_COUNT; j++) {
-    for (int i=0; i < LEDS_COUNTS; i++) {
-      strip.setLedColorData(i, COLORS[j].r, COLORS[j].g, COLORS[j].b);
-      strip.show();
-      delay(delayval);
-    }
-    delay(500);
+  unsigned long now = millis();
+  if ( (now - lastLEDCheck > LED_MS) && (now - lastColorCheck > COLOR_MS) ) {
+    lastLED = (lastLED < LEDS_COUNTS-1) ? ++lastLED : 0;
+    strip.setLedColorData(lastLED, COLORS[lastColor].r, COLORS[lastColor].g, COLORS[lastColor].b);
+    strip.show();
+    lastLEDCheck = now;
+    Serial.printf("lastLED: %d\n", lastLED);
+  }
+  if ( (now - lastColorCheck > COLOR_MS) && (lastLED == LEDS_COUNTS - 1)) {
+    lastColor = (lastColor < COLOR_COUNT-1) ? ++lastColor : 0;
+    lastColorCheck = now;
+    Serial.printf("lastColor: %d\n", lastColor);
   }
 }
