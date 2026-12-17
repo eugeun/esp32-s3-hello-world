@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include "Freenove_WS2812_Lib_for_ESP32.h"
 
-constexpr uint8_t LEDS_COUNTS = 8;  // The number of led
-constexpr uint8_t LEDS_PIN    = 48; // The pin connected to the Freenove 8 led strip
-constexpr uint8_t CHANNEL     = 0;  // The RMT Channel
+constexpr uint8_t LED_COUNT     = 8;  // The number of leds
+constexpr uint8_t LED_STRIP_PIN = 48; // The pin connected to the Freenove 8 led strip
+constexpr uint8_t RMT_CHANNEL   = 0;  // The RMT Channel
 
 struct Color {
   uint8_t r;
@@ -21,41 +21,44 @@ constexpr Color COLORS[] = {
 
 constexpr size_t COLOR_COUNT = sizeof(COLORS) / sizeof(COLORS[0]);
 
-Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LEDS_COUNTS, LEDS_PIN, CHANNEL, TYPE_GRB);
+constexpr unsigned long LED_STEP_MS   = 100; // Delay after each led is lit
+constexpr unsigned long SWEEP_PAUSE_MS = 500; // Extra delay after the last led of a sweep
 
-constexpr int LED_MS   = 100;
-constexpr int COLOR_MS = 500;
+Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LED_COUNT, LED_STRIP_PIN, RMT_CHANNEL, TYPE_GRB);
 
-uint8_t lastLED        = 0;
-uint8_t lastColor      = 0;
+size_t currentLed        = 0;
+size_t currentColorIndex = 0;
 
-unsigned long lastLEDCheck   = 0;
-unsigned long lastColorCheck = 0;
+unsigned long lastStepMs    = 0;
+unsigned long stepIntervalMs = 0; // 0 -> the very first step runs immediately
+
+void setLed(size_t index, const Color& color) {
+  strip.setLedColorData(index, color.r, color.g, color.b);
+  strip.show();
+}
 
 void setup() {
   Serial.begin(115200);
   strip.begin();
   strip.setBrightness(10);
-  unsigned long now = millis();
-  strip.setLedColorData(lastLED, COLORS[lastColor].r, COLORS[lastColor].g, COLORS[lastColor].b);
-  strip.show();
-  lastLEDCheck = now;
-  lastColorCheck = now;
-  Serial.printf("LED Strip started on GPIO%d\n", LEDS_PIN);
+  Serial.printf("LED Strip started on GPIO%d\n", LED_STRIP_PIN);
 }
 
 void loop() {
   unsigned long now = millis();
-  if ( (now - lastLEDCheck > LED_MS) && (now - lastColorCheck > COLOR_MS) ) {
-    lastLED = (lastLED < LEDS_COUNTS-1) ? ++lastLED : 0;
-    strip.setLedColorData(lastLED, COLORS[lastColor].r, COLORS[lastColor].g, COLORS[lastColor].b);
-    strip.show();
-    lastLEDCheck = now;
-    Serial.printf("lastLED: %d\n", lastLED);
+  if (now - lastStepMs < stepIntervalMs) {
+    return; // not time yet
   }
-  if ( (now - lastColorCheck > COLOR_MS) && (lastLED == LEDS_COUNTS - 1)) {
-    lastColor = (lastColor < COLOR_COUNT-1) ? ++lastColor : 0;
-    lastColorCheck = now;
-    Serial.printf("lastColor: %d\n", lastColor);
+  lastStepMs = now;
+
+  setLed(currentLed, COLORS[currentColorIndex]);
+  Serial.printf("led: %u, color: %u\n", (unsigned)currentLed, (unsigned)currentColorIndex);
+
+  currentLed = (currentLed + 1) % LED_COUNT;
+  stepIntervalMs = LED_STEP_MS;
+
+  if (currentLed == 0) { // sweep finished: pause, then start the next colour
+    currentColorIndex = (currentColorIndex + 1) % COLOR_COUNT;
+    stepIntervalMs += SWEEP_PAUSE_MS;
   }
 }
