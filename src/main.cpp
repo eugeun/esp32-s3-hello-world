@@ -19,28 +19,21 @@ constexpr Color COLORS[] = {
   {  0,   0,   0}, // off
 };
 
-constexpr size_t COLOR_COUNT = sizeof(COLORS) / sizeof(COLORS[0]);
+constexpr uint8_t COLOR_COUNT = 256;
 
-constexpr unsigned long LED_STEP_MS   = 100; // Delay after each led is lit
-constexpr unsigned long SWEEP_PAUSE_MS = 500; // Extra delay after the last led of a sweep
+constexpr unsigned long SWEEP_PAUSE_MS = 5;
 
 Freenove_ESP32_WS2812 strip = Freenove_ESP32_WS2812(LED_COUNT, LED_STRIP_PIN, RMT_CHANNEL, TYPE_GRB);
 
-size_t currentLed        = 0;
-size_t currentColorIndex = 0;
+size_t currentColor = 0;
 
 unsigned long lastStepMs    = 0;
 unsigned long stepIntervalMs = 0; // 0 -> the very first step runs immediately
 
-void setLed(size_t index, const Color& color) {
-  strip.setLedColorData(index, color.r, color.g, color.b);
-  strip.show();
-}
-
 void setup() {
   Serial.begin(115200);
   strip.begin();
-  strip.setBrightness(10);
+  strip.setBrightness(20);
   Serial.printf("LED Strip started on GPIO%d\n", LED_STRIP_PIN);
 }
 
@@ -51,14 +44,13 @@ void loop() {
   }
   lastStepMs = now;
 
-  setLed(currentLed, COLORS[currentColorIndex]);
-  Serial.printf("led: %u, color: %u\n", (unsigned)currentLed, (unsigned)currentColorIndex);
-
-  currentLed = (currentLed + 1) % LED_COUNT;
-  stepIntervalMs = LED_STEP_MS;
-
-  if (currentLed == 0) { // sweep finished: pause, then start the next colour
-    currentColorIndex = (currentColorIndex + 1) % COLOR_COUNT;
-    stepIntervalMs += SWEEP_PAUSE_MS;
+  for (uint8_t i = 0; i< LED_COUNT; i++) {
+    strip.setLedColorData(i, strip.Wheel( (i*COLOR_COUNT / LED_COUNT+currentColor) & COLOR_COUNT ));
   }
+
+  strip.show();
+  Serial.printf("color: %u\n", (unsigned)currentColor);
+  currentColor = (currentColor + 1) % COLOR_COUNT;
+
+  stepIntervalMs = SWEEP_PAUSE_MS;
 }
